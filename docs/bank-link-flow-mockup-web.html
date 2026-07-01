@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Liên Kết Tài Khoản Ngân Hàng (Web)</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+    --ew-primary: #7c3aed;
+    --ew-primary-2: #4f46e5;
+    --ew-text: #1e1b3a;
+    --ew-text-muted: #6b7280;
+    --ew-card-bg: #ffffff;
+    --ew-field-bg: #f3f4f8;
+    --ew-border: #e5e7eb;
+    --ew-error: #dc2626;
+    --ew-success: #16a34a;
+    --ew-radius-lg: 22px;
+    --ew-radius-md: 14px;
+    --ew-radius-sm: 10px;
+}
+html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: "Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color: var(--ew-text);
+    background: linear-gradient(120deg,#e9e6fb 0%,#dbe6fb 45%,#cfe0fb 100%);
+}
+
+/* ---------- Switcher để xem nhanh 3 màn hình (không thuộc theme thật) ---------- */
+.dev-switcher {
+    position: fixed;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    background: #1e1b3a;
+    border-radius: 999px;
+    padding: 6px;
+    display: flex;
+    gap: 4px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+.dev-switcher button {
+    border: none; background: transparent; color: #cbd5e1;
+    font-size: .78rem; font-weight: 600; padding: 8px 16px;
+    border-radius: 999px; cursor: pointer;
+}
+.dev-switcher button.active { background: linear-gradient(90deg,var(--ew-primary-2),var(--ew-primary)); color: #fff; }
+
+.ewallet-page { display: none; min-height: 100vh; width: 100%; align-items: center; }
+.ewallet-page.active { display: flex; }
+
+/* ---------- LEFT PANEL (giống template login) ---------- */
+.ewallet-left {
+    flex: 1.15; min-width: 0;
+    padding: 40px 56px 32px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 100vh;
+}
+.ewallet-left-top { display: flex; align-items: center; justify-content: space-between; }
+.ewallet-brand { display: flex; align-items: center; gap: 10px; }
+.ewallet-brand-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg,var(--ew-primary) 0%,var(--ew-primary-2) 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(124,58,237,.35);
+}
+.ewallet-brand-name { font-size: 1.3rem; font-weight: 800; }
+
+.ewallet-back-link {
+    display: flex; align-items: center; gap: 6px;
+    background: #fff; border-radius: 999px; padding: 9px 16px;
+    font-size: .85rem; font-weight: 600; color: var(--ew-text);
+    box-shadow: 0 2px 8px rgba(0,0,0,.06); cursor: pointer;
+}
+
+.ewallet-left-content { max-width: 540px; margin-top: 10px; }
+.ewallet-pill {
+    display: inline-block; background: rgba(255,255,255,.7);
+    border: 1px solid rgba(124,58,237,.25); color: var(--ew-primary);
+    font-size: .82rem; font-weight: 600; padding: 7px 16px; border-radius: 999px; margin-bottom: 22px;
+}
+.ewallet-headline { font-size: 2.3rem; line-height: 1.2; font-weight: 800; margin: 0 0 18px; }
+.ewallet-headline-accent {
+    background: linear-gradient(90deg,var(--ew-primary) 0%,var(--ew-primary-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ewallet-subtext { font-size: 1rem; color: var(--ew-text-muted); line-height: 1.6; margin: 0 0 30px; max-width: 460px; }
+
+.ewallet-step-list { list-style: none; margin: 0 0 36px; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ewallet-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    opacity: .45;
+}
+.ewallet-step.done, .ewallet-step.current { opacity: 1; }
+.ewallet-step-num {
+    flex: none; width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 800; color: #fff;
+    background: #c7c9d9;
+}
+.ewallet-step.current .ewallet-step-num { background: linear-gradient(135deg,var(--ew-primary-2),var(--ew-primary)); box-shadow: 0 6px 14px rgba(124,58,237,.35); }
+.ewallet-step.done .ewallet-step-num { background: linear-gradient(135deg,#16a34a,#22c55e); }
+.ewallet-step-text strong { display: block; font-size: .95rem; font-weight: 700; }
+.ewallet-step-text small { font-size: .82rem; color: var(--ew-text-muted); }
+
+.ewallet-illustration { position: relative; width: 300px; height: 260px; margin-top: 4px; }
+.ewallet-orbit-ring {
+    position: absolute; top: 50%; left: 50%; width: 250px; height: 250px;
+    border: 1.5px dashed rgba(124,58,237,.25); border-radius: 50%; transform: translate(-50%,-50%);
+}
+.ewallet-bank-3d { position: absolute; left: 50%; top: 55%; transform: translate(-50%,-50%); filter: drop-shadow(0 18px 30px rgba(109,40,217,.3)); }
+.ewallet-badge {
+    position: absolute; width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px rgba(0,0,0,.16);
+}
+.b1 { background: linear-gradient(135deg,#059669,#10b981); top: 14px; left: 8px; }
+.b2 { background: linear-gradient(135deg,#1d4ed8,#3b82f6); top: 0; right: 26px; }
+.b3 { background: linear-gradient(135deg,#16a34a,#22c55e); bottom: 4px; left: 30px; }
+
+.ewallet-left-footer { display: flex; align-items: center; gap: 22px; font-size: .82rem; color: var(--ew-text-muted); flex-wrap: wrap; }
+.ewallet-left-footer a { color: var(--ew-text-muted); text-decoration: none; }
+
+/* ---------- RIGHT PANEL (card) ---------- */
+.ewallet-right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 40px 56px; }
+.ewallet-card {
+    width: 100%; max-width: 460px; background: var(--ew-card-bg);
+    border-radius: var(--ew-radius-lg); box-shadow: 0 24px 60px rgba(31,23,74,.18);
+    padding: 40px 38px 34px; text-align: center;
+}
+.ewallet-card-icon {
+    width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px;
+    background: linear-gradient(135deg,var(--ew-primary) 0%,var(--ew-primary-2) 100%);
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 20px rgba(124,58,237,.35);
+}
+.ewallet-card-icon.success { background: linear-gradient(135deg,#22c55e,#16a34a); box-shadow: 0 10px 20px rgba(22,163,74,.32); }
+.ewallet-card-title { font-size: 1.45rem; font-weight: 800; margin: 0 0 6px; }
+.ewallet-card-subtitle { font-size: .9rem; color: var(--ew-text-muted); margin: 0 0 24px; }
+
+.ewallet-form { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+
+/* search + bank grid (screen 1) */
+.search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--ew-field-bg); border-radius: var(--ew-radius-md); padding: 0 14px;
+}
+.search-box input { border: none; background: transparent; outline: none; font-size: .9rem; padding: 12px 0; flex: 1; }
+.search-box input::placeholder { color: #9ca3af; }
+
+.bank-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px; }
+.bank-card {
+    border: 1.5px solid var(--ew-border); border-radius: var(--ew-radius-md);
+    padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer;
+}
+.bank-card.selected { border-color: var(--ew-primary); background: #f5f3ff; box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+.bank-logo { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: .68rem; }
+.bank-card span { font-size: .72rem; font-weight: 600; text-align: center; line-height: 1.2; }
+
+.see-more { text-align: center; margin-top: 6px; font-size: .82rem; color: var(--ew-primary); font-weight: 600; cursor: pointer; }
+
+/* form fields (screen 2) */
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: .82rem; font-weight: 700; }
+.ewallet-field {
+    position: relative; display: flex; align-items: center;
+    background: var(--ew-field-bg); border: 1px solid transparent; border-radius: var(--ew-radius-md);
+    padding: 0 14px; transition: border-color .15s, box-shadow .15s;
+}
+.ewallet-field.focused { border-color: var(--ew-primary); box-shadow: 0 0 0 3px rgba(124,58,237,.14); background: #fff; }
+.ewallet-field-icon { flex: none; margin-right: 10px; display: flex; }
+.ewallet-input { flex: 1; border: none; background: transparent; outline: none; font-size: .94rem; padding: 13px 0; color: var(--ew-text); min-width: 0; }
+.ewallet-input::placeholder { color: #9ca3af; }
+.ewallet-field-error { color: var(--ew-error); font-size: .8rem; }
+
+.selected-bank-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: var(--ew-radius-md);
+    padding: 10px 14px; margin-bottom: 6px;
+}
+.selected-bank-chip .bank-logo { width: 28px; height: 28px; font-size: .6rem; }
+.selected-bank-chip .info strong { display: block; font-size: .84rem; }
+.selected-bank-chip .info small { color: var(--ew-text-muted); font-size: .72rem; }
+.selected-bank-chip .change { margin-left: auto; font-size: .78rem; color: var(--ew-primary); font-weight: 600; cursor: pointer; }
+
+.mock-note {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    border-radius: var(--ew-radius-sm); padding: 10px 12px; font-size: .78rem; line-height: 1.4;
+}
+
+/* screen 3: success */
+.link-summary { background: var(--ew-field-bg); border-radius: var(--ew-radius-md); padding: 16px; text-align: left; margin-bottom: 6px; }
+.link-summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: .85rem; }
+.link-summary-row + .link-summary-row { border-top: 1px solid var(--ew-border); }
+.link-summary-row span:first-child { color: var(--ew-text-muted); }
+.link-summary-row span:last-child { font-weight: 700; }
+.status-badge { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: var(--ew-success); border-radius: 999px; padding: 3px 10px; font-size: .76rem; font-weight: 700; }
+
+.ewallet-submit {
+    margin-top: 4px; border: none; border-radius: var(--ew-radius-md); padding: 14px 0;
+    font-size: .96rem; font-weight: 700; color: #fff;
+    background: linear-gradient(90deg,var(--ew-primary-2) 0%,var(--ew-primary) 60%,#c026d3 100%);
+    cursor: pointer; box-shadow: 0 10px 22px rgba(124,58,237,.32);
+}
+.ewallet-submit.success-btn { background: linear-gradient(90deg,#16a34a,#22c55e); box-shadow: 0 10px 22px rgba(22,163,74,.3); }
+.ewallet-submit-secondary {
+    margin-top: 4px; border: 1.5px solid var(--ew-border); border-radius: var(--ew-radius-md); padding: 13px 0;
+    font-size: .92rem; font-weight: 700; color: var(--ew-text); background: #fff; cursor: pointer;
+}
+
+@media (max-width: 1100px) { .ewallet-illustration { display: none; } .ewallet-left { padding: 36px 40px; } }
+@media (max-width: 900px) {
+    .ewallet-page.active { flex-direction: column; }
+    .ewallet-left, .ewallet-right { flex: none; width: 100%; min-height: auto; }
+    .ewallet-left { padding: 70px 24px 28px; }
+    .ewallet-right { padding: 24px 20px 48px; }
+    .ewallet-headline { font-size: 1.9rem; }
+    .ewallet-card { padding: 30px 22px 26px; }
+    .bank-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="dev-switcher">
+    <button class="active" onclick="showScreen(1, this)">1. Chọn ngân hàng</button>
+    <button onclick="showScreen(2, this)">2. Thông tin tài khoản</button>
+    <button onclick="showScreen(3, this)">3. Hoàn tất</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 1 — Chọn ngân hàng -->
+<!-- ============================================================ -->
+<div class="ewallet-page active" id="screen-1">
+    <div class="ewallet-left">
+        <div class="ewallet-left-top">
+            <div class="ewallet-brand">
+                <span class="ewallet-brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="white" stroke-width="1.8"/><path d="M3 9h18" stroke="white" stroke-width="1.8"/><circle cx="17" cy="14" r="1.3" fill="white"/></svg>
+                </span>
+                <span class="ewallet-brand-name">E-Wallet</span>
+            </div>
+            <div class="ewallet-back-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="#1e1b3a" stroke-width="2" stroke-linecap="round"/></svg>
+                Về Dashboard
+            </div>
+        </div>
+
+        <div class="ewallet-left-content">
+            <span class="ewallet-pill">Liên kết ngân hàng – An toàn &amp; nhanh chóng</span>
+            <h1 class="ewallet-headline">Liên kết tài khoản<br/><span class="ewallet-headline-accent">Ngân hàng của bạn</span></h1>
+            <p class="ewallet-subtext">Liên kết tài khoản ngân hàng để nạp tiền vào ví, chuyển tiền và thanh toán nhanh chóng, an toàn.</p>
+
+            <ul class="ewallet-step-list">
+                <li class="ewallet-step current">
+                    <span class="ewallet-step-num">1</span>
+                    <span class="ewallet-step-text"><strong>Chọn ngân hàng</strong><small>Chọn ngân hàng bạn muốn liên kết</small></span>
+                </li>
+                <li class="ewallet-step">
+                    <span class="ewallet-step-num">2</span>
+                    <span class="ewallet-step-text"><strong>Nhập thông tin tài khoản</strong><small>Số tài khoản và tên chủ tài khoản</small></span>
+                </li>
+                <li class="ewallet-step">
+                    <span class="ewallet-step-num">3</span>
+                    <span class="ewallet-step-text"><strong>Hoàn tất</strong><small>Xác nhận liên kết thành công</small></span>
+                </li>
+            </ul>
+
+            <div class="ewallet-illustration">
+                <span class="ewallet-orbit-ring"></span>
+                <span class="ewallet-badge b1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M16 6.5C16 4.6 14.2 3.5 12 3.5S8 4.6 8 6.5c0 4 8 2.7 8 7 0 2-1.8 3.5-4 3.5s-4-1.1-4-3" stroke="white" stroke-width="1.8"/></svg></span>
+                <span class="ewallet-badge b2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="9" width="16" height="11" rx="1.5" stroke="white" stroke-width="1.8"/><path d="M2 7h20" stroke="white" stroke-width="1.8"/></svg></span>
+                <span class="ewallet-badge b3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div class="ewallet-bank-3d">
+                    <svg width="200" height="200" viewBox="0 0 220 220" fill="none">
+                        <rect x="30" y="90" width="160" height="90" rx="14" fill="url(#g1)"/>
+                        <rect x="30" y="90" width="160" height="26" rx="14" fill="#fff" opacity="0.18"/>
+                        <path d="M40 90l70-45 70 45" stroke="#fff" stroke-width="6" stroke-linejoin="round" opacity="0.85" fill="none"/>
+                        <rect x="55" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <rect x="103" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <rect x="151" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <defs><linearGradient id="g1" x1="30" y1="90" x2="190" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="ewallet-left-footer">
+            <span>© 2024 E-Wallet. Tất cả quyền được bảo lưu.</span>
+            <a href="#">Điều khoản sử dụng</a>
+            <a href="#">Trợ giúp</a>
+        </div>
+    </div>
+
+    <div class="ewallet-right">
+        <div class="ewallet-card">
+            <div class="ewallet-card-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="9" width="16" height="11" rx="1.5" stroke="white" stroke-width="1.8"/><path d="M2 7h20" stroke="white" stroke-width="1.8"/></svg>
+            </div>
+            <h2 class="ewallet-card-title">Chọn ngân hàng</h2>
+            <p class="ewallet-card-subtitle">Chọn ngân hàng bạn muốn liên kết với ví</p>
+
+            <div class="ewallet-form">
+                <div class="search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#94a3b8" stroke-width="1.8"/></svg>
+                    <input placeholder="Tìm ngân hàng...">
+                </div>
+
+                <div class="bank-grid">
+                    <div class="bank-card selected">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#059669,#10b981)">VCB</div>
+                        <span>Vietcombank</span>
+                    </div>
+                    <div class="bank-card">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">TCB</div>
+                        <span>Techcombank</span>
+                    </div>
+                    <div class="bank-card">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#dc2626,#ef4444)">BIDV</div>
+                        <span>BIDV</span>
+                    </div>
+                    <div class="bank-card">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#ea580c,#f97316)">ACB</div>
+                        <span>ACB</span>
+                    </div>
+                    <div class="bank-card">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#0891b2,#06b6d4)">MB Bank</div>
+                        <span>MB Bank</span>
+                    </div>
+                    <div class="bank-card">
+                        <div class="bank-logo" style="background:linear-gradient(135deg,#7c3aed,#a855f7)">VPB</div>
+                        <span>VPBank</span>
+                    </div>
+                </div>
+                <div class="see-more">Xem thêm ngân hàng &rsaquo;</div>
+
+                <button class="ewallet-submit" onclick="showScreen(2)">Tiếp tục</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 2 — Nhập thông tin tài khoản -->
+<!-- ============================================================ -->
+<div class="ewallet-page" id="screen-2">
+    <div class="ewallet-left">
+        <div class="ewallet-left-top">
+            <div class="ewallet-brand">
+                <span class="ewallet-brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="white" stroke-width="1.8"/><path d="M3 9h18" stroke="white" stroke-width="1.8"/><circle cx="17" cy="14" r="1.3" fill="white"/></svg>
+                </span>
+                <span class="ewallet-brand-name">E-Wallet</span>
+            </div>
+            <div class="ewallet-back-link" onclick="showScreen(1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="#1e1b3a" stroke-width="2" stroke-linecap="round"/></svg>
+                Đổi ngân hàng
+            </div>
+        </div>
+
+        <div class="ewallet-left-content">
+            <span class="ewallet-pill">Liên kết ngân hàng – An toàn &amp; nhanh chóng</span>
+            <h1 class="ewallet-headline">Nhập thông tin<br/><span class="ewallet-headline-accent">tài khoản ngân hàng</span></h1>
+            <p class="ewallet-subtext">Đảm bảo tên chủ tài khoản nhập đúng theo thông tin đã đăng ký tại ngân hàng để liên kết thành công.</p>
+
+            <ul class="ewallet-step-list">
+                <li class="ewallet-step done">
+                    <span class="ewallet-step-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="ewallet-step-text"><strong>Chọn ngân hàng</strong><small>Vietcombank</small></span>
+                </li>
+                <li class="ewallet-step current">
+                    <span class="ewallet-step-num">2</span>
+                    <span class="ewallet-step-text"><strong>Nhập thông tin tài khoản</strong><small>Số tài khoản và tên chủ tài khoản</small></span>
+                </li>
+                <li class="ewallet-step">
+                    <span class="ewallet-step-num">3</span>
+                    <span class="ewallet-step-text"><strong>Hoàn tất</strong><small>Xác nhận liên kết thành công</small></span>
+                </li>
+            </ul>
+
+            <div class="ewallet-illustration">
+                <span class="ewallet-orbit-ring"></span>
+                <span class="ewallet-badge b1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="white" stroke-width="1.6"/><path d="M5 19c0-3.3 3-5.6 7-5.6s7 2.3 7 5.6" stroke="white" stroke-width="1.6"/></svg></span>
+                <span class="ewallet-badge b2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="6" width="14" height="13" rx="2" stroke="white" stroke-width="1.8"/><path d="M9 10h6M9 13h4" stroke="white" stroke-width="1.6"/></svg></span>
+                <span class="ewallet-badge b3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="6" y="11" width="12" height="9" rx="2" stroke="white" stroke-width="1.8"/><path d="M9 11V8a3 3 0 016 0v3" stroke="white" stroke-width="1.8"/></svg></span>
+                <div class="ewallet-bank-3d">
+                    <svg width="200" height="200" viewBox="0 0 220 220" fill="none">
+                        <rect x="30" y="90" width="160" height="90" rx="14" fill="url(#g2)"/>
+                        <rect x="30" y="90" width="160" height="26" rx="14" fill="#fff" opacity="0.18"/>
+                        <path d="M40 90l70-45 70 45" stroke="#fff" stroke-width="6" stroke-linejoin="round" opacity="0.85" fill="none"/>
+                        <rect x="55" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <rect x="103" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <rect x="151" y="120" width="14" height="40" fill="#fff" opacity="0.5"/>
+                        <defs><linearGradient id="g2" x1="30" y1="90" x2="190" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="ewallet-left-footer">
+            <span>© 2024 E-Wallet. Tất cả quyền được bảo lưu.</span>
+            <a href="#">Điều khoản sử dụng</a>
+            <a href="#">Trợ giúp</a>
+        </div>
+    </div>
+
+    <div class="ewallet-right">
+        <div class="ewallet-card">
+            <div class="ewallet-card-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="white" stroke-width="1.6"/><path d="M5 19c0-3.3 3-5.6 7-5.6s7 2.3 7 5.6" stroke="white" stroke-width="1.6"/></svg>
+            </div>
+            <h2 class="ewallet-card-title">Thông tin tài khoản</h2>
+            <p class="ewallet-card-subtitle">Nhập đúng thông tin theo đăng ký ngân hàng</p>
+
+            <div class="ewallet-form">
+                <div class="selected-bank-chip">
+                    <div class="bank-logo" style="background:linear-gradient(135deg,#059669,#10b981)">VCB</div>
+                    <div class="info">
+                        <strong>Vietcombank</strong>
+                        <small>Ngân hàng đã chọn</small>
+                    </div>
+                    <div class="change" onclick="showScreen(1)">Đổi</div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Số tài khoản / Số thẻ</label>
+                    <div class="ewallet-field focused">
+                        <span class="ewallet-field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="#94a3b8" stroke-width="1.6"/><path d="M3 10h18" stroke="#94a3b8" stroke-width="1.6"/></svg></span>
+                        <input class="ewallet-input" value="0071000214567" placeholder="Nhập số tài khoản">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Tên chủ tài khoản</label>
+                    <div class="ewallet-field">
+                        <span class="ewallet-field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#94a3b8" stroke-width="1.6"/><path d="M5 19c0-3.3 3-5.6 7-5.6s7 2.3 7 5.6" stroke="#94a3b8" stroke-width="1.6"/></svg></span>
+                        <input class="ewallet-input" value="NGUYEN VAN MINH" placeholder="Tên theo đăng ký ngân hàng">
+                    </div>
+                    <div class="ewallet-field-error" style="display:none">Tên chủ tài khoản không khớp với thông tin ngân hàng.</div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Số điện thoại đăng ký ngân hàng</label>
+                    <div class="ewallet-field">
+                        <span class="ewallet-field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="20" rx="2" stroke="#94a3b8" stroke-width="1.6"/></svg></span>
+                        <input class="ewallet-input" value="0987654321" placeholder="Số điện thoại">
+                    </div>
+                </div>
+
+                <div class="mock-note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9" stroke="#92400e" stroke-width="1.6"/><path d="M12 8v5M12 16h.01" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Backend mock sẽ tự xác thực và trả kết quả trực tiếp khi bấm "Liên kết ngay" — không cần bước OTP.</span>
+                </div>
+
+                <button class="ewallet-submit" onclick="showScreen(3)">Liên kết ngay</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 3 — Hoàn tất -->
+<!-- ============================================================ -->
+<div class="ewallet-page" id="screen-3">
+    <div class="ewallet-left">
+        <div class="ewallet-left-top">
+            <div class="ewallet-brand">
+                <span class="ewallet-brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="white" stroke-width="1.8"/><path d="M3 9h18" stroke="white" stroke-width="1.8"/><circle cx="17" cy="14" r="1.3" fill="white"/></svg>
+                </span>
+                <span class="ewallet-brand-name">E-Wallet</span>
+            </div>
+            <div class="ewallet-back-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="#1e1b3a" stroke-width="2" stroke-linecap="round"/></svg>
+                Về Dashboard
+            </div>
+        </div>
+
+        <div class="ewallet-left-content">
+            <span class="ewallet-pill">Liên kết ngân hàng – An toàn &amp; nhanh chóng</span>
+            <h1 class="ewallet-headline">Liên kết thành công<br/><span class="ewallet-headline-accent">Bắt đầu sử dụng ngay</span></h1>
+            <p class="ewallet-subtext">Tài khoản ngân hàng của bạn đã được liên kết. Bạn có thể nạp tiền, chuyển tiền và thanh toán ngay bây giờ.</p>
+
+            <ul class="ewallet-step-list">
+                <li class="ewallet-step done">
+                    <span class="ewallet-step-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="ewallet-step-text"><strong>Chọn ngân hàng</strong><small>Vietcombank</small></span>
+                </li>
+                <li class="ewallet-step done">
+                    <span class="ewallet-step-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="ewallet-step-text"><strong>Nhập thông tin tài khoản</strong><small>**** **** 4567</small></span>
+                </li>
+                <li class="ewallet-step current">
+                    <span class="ewallet-step-num"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="ewallet-step-text"><strong>Hoàn tất</strong><small>Đã liên kết thành công</small></span>
+                </li>
+            </ul>
+
+            <div class="ewallet-illustration">
+                <span class="ewallet-orbit-ring"></span>
+                <span class="ewallet-badge b1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="ewallet-badge b2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M16 6.5C16 4.6 14.2 3.5 12 3.5S8 4.6 8 6.5c0 4 8 2.7 8 7 0 2-1.8 3.5-4 3.5s-4-1.1-4-3" stroke="white" stroke-width="1.8"/></svg></span>
+                <span class="ewallet-badge b3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 11l18-8-8 18-2-8-8-2z" fill="white"/></svg></span>
+                <div class="ewallet-bank-3d">
+                    <svg width="200" height="200" viewBox="0 0 220 220" fill="none">
+                        <circle cx="110" cy="110" r="78" fill="url(#g3)"/>
+                        <path d="M78 112l22 22 42-46" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <defs><linearGradient id="g3" x1="32" y1="32" x2="188" y2="188" gradientUnits="userSpaceOnUse"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="ewallet-left-footer">
+            <span>© 2024 E-Wallet. Tất cả quyền được bảo lưu.</span>
+            <a href="#">Điều khoản sử dụng</a>
+            <a href="#">Trợ giúp</a>
+        </div>
+    </div>
+
+    <div class="ewallet-right">
+        <div class="ewallet-card">
+            <div class="ewallet-card-icon success">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h2 class="ewallet-card-title">Liên kết thành công!</h2>
+            <p class="ewallet-card-subtitle">Tài khoản ngân hàng đã được liên kết với ví E-Wallet</p>
+
+            <div class="ewallet-form">
+                <div class="link-summary">
+                    <div class="link-summary-row"><span>Ngân hàng</span><span>Vietcombank</span></div>
+                    <div class="link-summary-row"><span>Số tài khoản</span><span>**** **** 4567</span></div>
+                    <div class="link-summary-row"><span>Chủ tài khoản</span><span>NGUYEN VAN MINH</span></div>
+                    <div class="link-summary-row">
+                        <span>Trạng thái</span>
+                        <span class="status-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Đã liên kết
+                        </span>
+                    </div>
+                </div>
+
+                <button class="ewallet-submit success-btn">Nạp tiền ngay</button>
+                <button class="ewallet-submit-secondary">Về trang chủ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showScreen(n, btn) {
+    document.querySelectorAll('.ewallet-page').forEach(function(el){ el.classList.remove('active'); });
+    document.getElementById('screen-' + n).classList.add('active');
+    document.querySelectorAll('.dev-switcher button').forEach(function(b, i){ b.classList.toggle('active', i === n - 1); });
+}
+</script>
+
+</body>
+</html>
